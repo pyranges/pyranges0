@@ -1317,11 +1317,6 @@ class PyRanges:
 
             Name of column with overlap counts.
 
-        nb_cpu : int, default 1
-
-            How many cpus to use. Can at most use 1 per chromosome or chromosome/strand tuple.
-            Will only lead to speedups on large datasets.
-
         Returns
         -------
         PyRanges
