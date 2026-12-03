@@ -1,4 +1,5 @@
 # Unreleased
+- Add opt-in GFF3 attribute escaping, including categorical values and reserved characters, while preserving multi-value delimiters (#281).
 - Honor as_df and nrows in restricted read_gtf (#414).
 - Preserve strandedness after a DataFrame round trip when all rows have a plus or minus strand (#413).
 
