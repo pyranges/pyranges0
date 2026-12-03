@@ -5609,9 +5609,10 @@ class PyRanges:
         escape_attributes : bool, default False
 
             Percent-encode reserved characters in automatically generated attribute
-            keys and values. Lists and tuples keep their comma separators, as do
-            strings for standard multi-valued attributes such as Parent and Alias.
-            Values supplied as a preformatted attribute field stay as supplied.
+            keys and values. Missing attributes are omitted. Commas in strings
+            under standard multi-valued keys such as Parent, Alias, and Note are
+            treated as separators. Use a list or tuple to preserve a literal comma
+            inside an individual value. A mapped attribute field is written as supplied.
 
         Notes
         -----

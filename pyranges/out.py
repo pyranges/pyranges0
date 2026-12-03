@@ -309,7 +309,7 @@ def _gff3(df, mapping, escape_attributes=False):
             col = rest_df[c]
             isnull = col.isnull()
             if escape_attributes:
-                col = col.map(lambda value: _escape_gff3_attribute(c, value))
+                col = col.astype(object).map(lambda value: _escape_gff3_attribute(c, value), na_action="ignore")
                 key = _escape_gff3_value(c)
             else:
                 col = col.astype(str).str.replace("nan", "")
@@ -318,9 +318,7 @@ def _gff3(df, mapping, escape_attributes=False):
                 new_val = key + "=" + col + ";"
             else:
                 new_val = key + "=" + col
-            rest_df[c] = rest_df[c].astype(str)
-            rest_df.loc[~isnull, c] = new_val
-            rest_df.loc[isnull, c] = ""
+            rest_df[c] = new_val.where(~isnull, "")
 
         attribute = rest_df.apply(lambda r: "".join([v for v in r if v]), axis=1).str.replace(";$", "", regex=True)
     outdf.insert(outdf.shape[1], "attribute", attribute)
