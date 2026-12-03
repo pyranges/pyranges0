@@ -1,4 +1,5 @@
 import csv
+import re
 
 import numpy as np
 import pandas as pd
@@ -238,14 +239,14 @@ def _to_bigwig(self, path, chromosome_sizes, rpm=True, divide=False, value_col=N
         bw.addEntries(chromosomes, starts, ends=ends, values=values)
 
 
-def _to_gff3(self, path=None, compression="infer", map_cols=None):
+def _to_gff3(self, path=None, compression="infer", map_cols=None, escape_attributes=False):
     mapping = _gff3_columns.copy()
     if map_cols:
         mapping.update(map_cols)
 
     gr = self
 
-    outdfs = [_gff3(v, mapping) for k, v in sorted(gr.dfs.items())]
+    outdfs = [_gff3(v, mapping, escape_attributes=escape_attributes) for k, v in sorted(gr.dfs.items())]
 
     if path:
         mode = "w+"
@@ -266,7 +267,25 @@ def _to_gff3(self, path=None, compression="infer", map_cols=None):
         )
 
 
-def _gff3(df, mapping):
+_GFF3_RESERVED = re.compile(r"[\x00-\x1f\x7f%;=&,]")
+_GFF3_MULTI_VALUE_ATTRIBUTES = {"Parent", "Alias", "Note", "Dbxref", "Ontology_term"}
+
+
+def _escape_gff3_value(value):
+    return _GFF3_RESERVED.sub(lambda match: f"%{ord(match[0]):02X}", str(value))
+
+
+def _escape_gff3_attribute(name, value):
+    if isinstance(value, (list, tuple)):
+        parts = value
+    elif name in _GFF3_MULTI_VALUE_ATTRIBUTES and isinstance(value, str):
+        parts = value.split(",")
+    else:
+        return _escape_gff3_value(value)
+    return ",".join(_escape_gff3_value(part) for part in parts)
+
+
+def _gff3(df, mapping, escape_attributes=False):
     pr_col2gff_col = {v: k for k, v in mapping.items()}
 
     df = df.rename(columns=pr_col2gff_col)  # copying here
@@ -289,11 +308,16 @@ def _gff3(df, mapping):
         for i, c in enumerate(rest_df, 1):
             col = rest_df[c]
             isnull = col.isnull()
-            col = col.astype(str).str.replace("nan", "")
-            if i != total_cols:
-                new_val = c + "=" + col + ";"
+            if escape_attributes:
+                col = col.map(lambda value: _escape_gff3_attribute(c, value))
+                key = _escape_gff3_value(c)
             else:
-                new_val = c + "=" + col
+                col = col.astype(str).str.replace("nan", "")
+                key = c
+            if i != total_cols:
+                new_val = key + "=" + col + ";"
+            else:
+                new_val = key + "=" + col
             rest_df[c] = rest_df[c].astype(str)
             rest_df.loc[~isnull, c] = new_val
             rest_df.loc[isnull, c] = ""

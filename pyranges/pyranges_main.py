@@ -5566,7 +5566,7 @@ class PyRanges:
         else:
             return result
 
-    def to_gff3(self, path=None, compression="infer", chain=False, map_cols=None):
+    def to_gff3(self, path=None, compression="infer", chain=False, map_cols=None, *, escape_attributes=False):
         """Write to General Feature Format 3.
 
         The GFF format consists of a tab-separated file without header.
@@ -5605,6 +5605,13 @@ class PyRanges:
             Override mapping between GFF and PyRanges fields for any number of columns.
             Format: ``{gff_column : pyranges_column}``
             If a mapping is found for the "attribute"` column, this not auto-filled
+
+        escape_attributes : bool, default False
+
+            Percent-encode reserved characters in automatically generated attribute
+            keys and values. Lists and tuples keep their comma separators, as do
+            strings for standard multi-valued attributes such as Parent and Alias.
+            Values supplied as a preformatted attribute field stay as supplied.
 
         Notes
         -----
@@ -5671,7 +5678,7 @@ class PyRanges:
 
         from pyranges.out import _to_gff3
 
-        result = _to_gff3(self, path, compression=compression, map_cols=map_cols)
+        result = _to_gff3(self, path, compression=compression, map_cols=map_cols, escape_attributes=escape_attributes)
 
         if path and chain:
             return self
