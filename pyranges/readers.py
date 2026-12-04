@@ -83,6 +83,11 @@ def read_bed(f, as_df=False, nrows=None):
 
         Number of rows to return.
 
+    Raises
+    ------
+    ValueError
+        If the file has more than 12 columns.
+
     Notes
     -----
 
@@ -144,6 +149,13 @@ def read_bed(f, as_df=False, nrows=None):
         header=header,
         sep="\t",
     )
+
+    if df.shape[1] > len(columns):
+        raise ValueError(
+            f"{f} has {df.shape[1]} columns, but a bed file has at most {len(columns)}: {' '.join(columns)}. "
+            "To read a bed-like file with more columns, read it with pandas.read_table, name the first three "
+            "columns Chromosome, Start and End, and pass the result to pr.PyRanges."
+        )
 
     df.columns = columns[: df.shape[1]]
 
