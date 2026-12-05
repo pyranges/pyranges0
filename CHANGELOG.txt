@@ -1,4 +1,5 @@
 # Unreleased
+- Define zero coverage fractions for empty ranges without raising divide warnings (#157).
 - Honor as_df and nrows in restricted read_gtf (#414).
 - Preserve strandedness after a DataFrame round trip when all rows have a plus or minus strand (#413).
 
