@@ -1,5 +1,6 @@
 import numpy as np
 import pandas as pd
+import pytest
 
 import pyranges as pr
 
@@ -76,3 +77,20 @@ def test_copy_does_not_drop_missing_strand():
 
     copied.Start = [3, 4]
     assert ranges.Start.tolist() == [1, 2]
+
+
+@pytest.mark.parametrize("strands", [["+", "."], [None, "+"]])
+def test_dict_construction_with_unstranded_rows(strands):
+    frame = pd.DataFrame(
+        {
+            "Chromosome": ["chr1", "chr1"],
+            "Start": [1, 2],
+            "End": [6, 7],
+            "Strand": pd.Categorical(strands),
+        }
+    )
+
+    ranges = pr.PyRanges({"chr1": frame})
+
+    assert ranges.Start.tolist() == [1, 2]
+    assert not ranges.stranded
