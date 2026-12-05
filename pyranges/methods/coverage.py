@@ -61,11 +61,11 @@ def _coverage(scdf, ocdf, **kwargs):
     ends = scdf.End.values
     indexes = scdf.index.values
 
-    _lengths = oncls.coverage(starts, ends, indexes)
-    _lengths = _lengths / (ends - starts)
-    _fractions = _lengths
-    _fractions = _fractions.astype("float64")
-    _fractions = np.nan_to_num(_fractions)
+    covered = oncls.coverage(starts, ends, indexes)
+    lengths = ends - starts
+    _fractions = np.divide(
+        covered, lengths, out=np.zeros(len(lengths), dtype="float64"), where=lengths != 0
+    )
 
     scdf = scdf.copy()
 
