@@ -1,4 +1,5 @@
 import numpy as np
+import pandas as pd
 
 import pyranges as pr
 
@@ -57,3 +58,21 @@ def test_dataframe_round_trip_with_unknown_strand_is_unstranded():
     reconstructed = pr.PyRanges(ranges.df)
     assert list(reconstructed.Strand) == ["+", "."]
     assert not reconstructed.stranded
+
+
+def test_copy_does_not_drop_missing_strand():
+    frame = pd.DataFrame(
+        {
+            "Chromosome": ["chr1", "chr1"],
+            "Start": [1, 2],
+            "End": [6, 7],
+            "Strand": pd.Categorical(["+", None]),
+        }
+    )
+    ranges = pr.PyRanges(frame)
+    copied = ranges.copy()
+    pd.testing.assert_frame_equal(copied.df, ranges.df)
+    assert not copied.stranded
+
+    copied.Start = [3, 4]
+    assert ranges.Start.tolist() == [1, 2]

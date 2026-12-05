@@ -135,7 +135,7 @@ def _init(
             _key_same = (_key == key) and _key_same
 
             if isinstance(_key, tuple):
-                _strand_valid = _strand_valid and (_key[1] in ["+", "-"])
+                _strand_valid = _strand_valid and check_strandedness(df)
             else:
                 _has_strand = False
 
