@@ -189,7 +189,7 @@ def pyrange_apply(function, self, other, **kwargs):
         with suppress_stdout_stderr():
             ray.init(num_cpus=nb_cpu, ignore_reinit_error=True)
 
-    function, get, _merge_dfs = get_multithreaded_funcs(function, nb_cpu=nb_cpu)
+    function, get, _ = get_multithreaded_funcs(function, nb_cpu=nb_cpu)
 
     strandedness = kwargs["strandedness"]
 
@@ -252,7 +252,7 @@ def pyrange_apply(function, self, other, **kwargs):
                     odf1 = other_dfs.get((c, "+"), dummy)
                     odf2 = other_dfs.get((c, "-"), dummy)
 
-                    odf = _merge_dfs.remote(odf1, odf2)
+                    odf = merge_dfs(odf1, odf2)
 
                 df, odf = make_binary_sparse(kwargs, df, odf)
 
@@ -270,7 +270,7 @@ def pyrange_apply(function, self, other, **kwargs):
                     odfs = [odfp, odfm]
 
                 if len(odfs) == 2:
-                    odf = _merge_dfs.remote(*odfs)
+                    odf = merge_dfs(*odfs)
                 elif len(odfs) == 1:
                     odf = odfs[0]
                 else:
