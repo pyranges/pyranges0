@@ -83,3 +83,51 @@ def test_read_restricted_gtf_with_zero_rows():
     ranges = pr.read_gtf(ensembl_gtf, full=False, nrows=0)
     assert isinstance(ranges, pr.PyRanges)
     assert ranges.empty
+
+
+GTF_EXONS = [
+    'chr1\tsrc\texon\t1\t10\t.\t+\t.\tgene_id "g1"; transcript_id "t1";\n',
+    'chr1\tsrc\texon\t20\t30\t.\t+\t.\tgene_id "g2"; transcript_id "t2";\n',
+]
+
+
+@pytest.mark.parametrize("duplicate_attr", [False, True])
+def test_read_gtf_skips_comment_lines_after_header(tmp_path, duplicate_attr):
+    path = tmp_path / "comments.gtf"
+    path.write_text("#!genome-build test\n" + GTF_EXONS[0] + "# a comment\n" + GTF_EXONS[1] + "###\n")
+
+    df = pr.read_gtf(str(path), as_df=True, duplicate_attr=duplicate_attr)
+
+    assert list(df.gene_id) == ["g1", "g2"]
+    assert list(df.Start) == [0, 19]
+    assert list(df.End) == [10, 30]
+    assert list(df.Chromosome.astype(str)) == ["chr1", "chr1"]
+    assert len(pr.read_gtf(str(path), duplicate_attr=duplicate_attr)) == 2
+
+
+@pytest.mark.parametrize("duplicate_attr", [False, True])
+def test_read_gtf_ignore_bad_skips_only_the_bad_lines(tmp_path, duplicate_attr):
+    path = tmp_path / "bad.gtf"
+    bad = 'chr1\tsrc\texon\t40\t50\t.\t+\t.\tgene_id "g3"; oddtoken;\n'
+    path.write_text(GTF_EXONS[0] + bad + GTF_EXONS[1])
+
+    with pytest.raises(ValueError):
+        pr.read_gtf(str(path), duplicate_attr=duplicate_attr)
+
+    df = pr.read_gtf(str(path), as_df=True, duplicate_attr=duplicate_attr, ignore_bad=True)
+
+    assert list(df.gene_id) == ["g1", "g2"]
+    assert list(df.Start) == [0, 19]
+    assert list(df.End) == [10, 30]
+
+
+@pytest.mark.parametrize("duplicate_attr", [False, True])
+def test_read_gtf_chunk_with_only_comment_lines(tmp_path, duplicate_attr):
+    path = tmp_path / "chunks.gtf"
+    path.write_text(GTF_EXONS[0] + "# a\n# b\n" + GTF_EXONS[1] + "###\n")
+
+    # chunks of 2 lines: the last one has only the "###"
+    df = pr.readers.read_gtf_full(str(path), as_df=True, chunksize=2, duplicate_attr=duplicate_attr)
+
+    assert list(df.gene_id) == ["g1", "g2"]
+    assert list(df.Start) == [0, 19]

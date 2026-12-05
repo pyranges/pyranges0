@@ -420,9 +420,16 @@ def read_gtf_full(
 
     dfs = []
     for df in df_iter:
+        nrows_read = len(df)
+        df = _drop_comment_lines(df)
         extra = _to_rows(df.Attribute, ignore_bad=ignore_bad)
         df = df.drop("Attribute", axis=1)
-        extra.set_index(df.index, inplace=True)
+        if len(extra) < len(df):
+            # ignore_bad=True skipped the lines that could not be parsed
+            df = df.loc[extra.index]
+        if len(df) < nrows_read:
+            # rows without coordinates (comment lines) make pandas read Start and End as float
+            df = df.astype({"Start": "int64", "End": "int64"})
         ndf = pd.concat([df, extra], axis=1, sort=False)
         dfs.append(ndf)
 
@@ -435,6 +442,17 @@ def read_gtf_full(
         return PyRanges(df)
     else:
         return df
+
+
+def _drop_comment_lines(df):
+    """Drop comment lines, which can also come after the header (e.g. a final "###")."""
+    categories = df.Chromosome.cat.categories
+    comments = categories[categories.astype(str).str.startswith("#")]
+    if comments.empty:
+        return df
+
+    df = df[~df.Chromosome.isin(comments)]
+    return df.assign(Chromosome=df.Chromosome.cat.remove_categories(comments))
 
 
 def parse_kv_fields(line):
@@ -455,23 +473,30 @@ def to_rows(anno, ignore_bad: bool = False):
             )
         )
 
-    try:
-        for line in anno:
+    skipped = []
+    for i, line in enumerate(anno):
+        try:
             rowdicts.append({k: v for k, v in parse_kv_fields(line)})
-    except ValueError:
-        if not ignore_bad:
-            print(f"The following line is not parseable as gtf:\n{line}\n\nTo ignore bad lines use ignore_bad=True.")
-            raise
+        except (ValueError, AttributeError):
+            if not ignore_bad:
+                print(
+                    f"The following line is not parseable as gtf:\n{line}\n\nTo ignore bad lines use ignore_bad=True."
+                )
+                raise
+            skipped.append(i)
 
-    return pd.DataFrame.from_records(rowdicts)
+    df = pd.DataFrame.from_records(rowdicts)
+    df.index = anno.index.delete(skipped)  # not from_records(index=...): pandas 2 fails on an empty index
+    return df
 
 
 def to_rows_keep_duplicates(anno, ignore_bad: bool = False):
     rowdicts = []
-    try:
-        for line in anno:
-            rowdict = {}
+    skipped = []
+    for i, line in enumerate(anno):
+        rowdict = {}
 
+        try:
             # rstrip: allows for GFF not having a last ";", or having final spaces
             for k, v in tuple(parse_kv_fields(line)):
                 if k not in rowdict:
@@ -480,14 +505,20 @@ def to_rows_keep_duplicates(anno, ignore_bad: bool = False):
                     rowdict[k].append(v)
                 else:
                     rowdict[k] = [rowdict[k], v]
+        except (ValueError, AttributeError):
+            if not ignore_bad:
+                print(
+                    f"The following line is not parseable as gtf:\n\n{line}\n\nTo ignore bad lines use ignore_bad=True."
+                )
+                raise
+            skipped.append(i)
+            continue
 
-            rowdicts.append({k: ",".join(v) if isinstance(v, list) else v for k, v in rowdict.items()})
-    except ValueError:
-        if not ignore_bad:
-            print(f"The following line is not parseable as gtf:\n\n{line}\n\nTo ignore bad lines use ignore_bad=True.")
-            raise
+        rowdicts.append({k: ",".join(v) if isinstance(v, list) else v for k, v in rowdict.items()})
 
-    return pd.DataFrame.from_records(rowdicts)
+    df = pd.DataFrame.from_records(rowdicts)
+    df.index = anno.index.delete(skipped)  # not from_records(index=...): pandas 2 fails on an empty index
+    return df
 
 
 def read_gtf_restricted(f, skiprows, as_df=False, nrows=None):
