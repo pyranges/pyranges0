@@ -1,4 +1,5 @@
 # Unreleased
+- Preserve missing-strand ranges when copying PyRanges objects (#214).
 - Honor as_df and nrows in restricted read_gtf (#414).
 - Preserve strandedness after a DataFrame round trip when all rows have a plus or minus strand (#413).
 
