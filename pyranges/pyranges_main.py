@@ -4802,7 +4802,7 @@ class PyRanges:
         strandedness : {None, "same", "opposite", False}, default None, i.e. auto
 
             Whether to compare PyRanges on the same strand, the opposite or ignore strand
-            information. The default, None, means use "same" if both PyRanges are strande,
+            information. The default, None, means use "same" if both PyRanges are stranded,
             otherwise ignore the strand information.
 
         nb_cpu: int, default 1
@@ -4858,12 +4858,14 @@ class PyRanges:
 
         from pyranges.methods.subtraction import _subtraction
 
+        if strandedness is None:
+            strandedness = "same" if self.stranded and other.stranded else False
+
         kwargs = {"strandedness": strandedness}
         kwargs["sparse"] = {"self": False, "other": True}
         kwargs = fill_kwargs(kwargs)
 
-        strand = True if strandedness else False
-        other_clusters = other.merge(strand=strand)
+        other_clusters = other.merge(strand=bool(strandedness))
 
         self = self.count_overlaps(other_clusters, strandedness=strandedness, overlap_col="__num__")
 
