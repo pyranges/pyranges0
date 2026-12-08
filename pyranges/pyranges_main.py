@@ -4799,11 +4799,11 @@ class PyRanges:
 
         Parameters
         ----------
-        strandedness : {None, "same", "opposite", False}, default None, i.e. auto
+        strandedness : {None, "same", "opposite", False}, default None
 
-            Whether to compare PyRanges on the same strand, the opposite or ignore strand
-            information. The default, None, means use "same" if both PyRanges are strande,
-            otherwise ignore the strand information.
+            Compare intervals on the same strand ("same"), on opposite strands
+            ("opposite"), or without regard to strand (None or False). The
+            default ignores strand even when both PyRanges are stranded.
 
         nb_cpu: int, default 1
 

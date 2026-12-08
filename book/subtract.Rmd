@@ -10,8 +10,22 @@ gr2 = pr.data.aorta2()
 print(gr.subtract(gr2))
 ```
 
-Both methods also take a strandedness option, which can either be `"same"`, `"opposite"` or `False`/`None`
+Pass `strandedness="same"` to subtract intervals on the same strand, or
+`strandedness="opposite"` to subtract intervals on opposing strands. In
+`subtract`, the default `None` behaves like `False`: it ignores strand, even
+when both inputs have a `Strand` column.
 
 ```{python tidy=FALSE}
 print(gr.subtract(gr2, strandedness="opposite"))
+```
+
+For example, an overlapping interval on the opposite strand clips the default
+result but leaves an explicit same-strand subtraction unchanged:
+
+```{python tidy=FALSE}
+plus = pr.from_dict({"Chromosome": ["chr1"], "Start": [10], "End": [20], "Strand": ["+"]})
+minus = pr.from_dict({"Chromosome": ["chr1"], "Start": [10], "End": [25], "Strand": ["-"]})
+assert minus.subtract(plus).Start.tolist() == [20]
+assert minus.subtract(plus, strandedness=False).Start.tolist() == [20]
+assert minus.subtract(plus, strandedness="same").Start.tolist() == [10]
 ```
