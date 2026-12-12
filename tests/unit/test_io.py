@@ -61,6 +61,16 @@ def test_read_bed():
     pr.read_bed("pyranges/example_data/chipseq.bed")
 
 
+@pytest.mark.parametrize("ncols", [13, 14])
+def test_read_bed_with_more_than_12_columns(tmp_path, ncols):
+    path = tmp_path / "wide.bed"
+    row = "\t".join(["chr1", "10", "20"] + ["x"] * (ncols - 3)) + "\n"
+    path.write_text(row * 2)
+
+    with pytest.raises(ValueError, match=f"has {ncols} columns, but a bed file has at most 12"):
+        pr.read_bed(str(path))
+
+
 @pytest.mark.parametrize("as_df", [True, False])
 @pytest.mark.parametrize("nrows", [1, 2])
 def test_read_restricted_gtf_forwards_output_type_and_row_limit(as_df, nrows):
