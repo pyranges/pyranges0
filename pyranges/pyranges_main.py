@@ -1328,6 +1328,13 @@ class PyRanges:
         PyRanges.coverage: find coverage of PyRanges
         pyranges.count_overlaps: count overlaps from multiple PyRanges
 
+        Notes
+        -----
+        For nonnegative intervals with ``Start <= End``, counting uses memory
+        proportional to the number of input intervals, even when every interval
+        overlaps every other interval. Repeated intervals in ``other`` are
+        counted separately.
+
         Examples
         --------
         >>> f1 = pr.data.f1().drop()
