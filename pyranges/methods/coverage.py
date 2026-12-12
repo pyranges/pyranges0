@@ -4,6 +4,7 @@ from ncls import NCLS  # type: ignore
 
 
 def _number_overlapping(scdf, ocdf, **kwargs):
+    """Count overlaps without enumerating pairs for nonnegative intervals."""
     keep_nonoverlapping = kwargs.get("keep_nonoverlapping", True)
     column_name = kwargs.get("overlap_col", True)
 
@@ -17,10 +18,34 @@ def _number_overlapping(scdf, ocdf, **kwargs):
         else:
             return None
 
-    oncls = NCLS(ocdf.Start.values, ocdf.End.values, ocdf.index.values)
+    starts, ends = scdf.Start.values, scdf.End.values
+    other_starts, other_ends = ocdf.Start.values, ocdf.End.values
+    if (
+        np.all(starts >= 0)
+        and np.all(other_starts >= 0)
+        and np.all(ends >= starts)
+        and np.all(other_ends >= other_starts)
+    ):
+        # Count targets starting before the query ends, then subtract
+        # those that have already ended when the query starts.
+        counts = np.searchsorted(np.sort(other_starts), ends, side="left")
+        counts -= np.searchsorted(np.sort(other_ends), starts, side="right")
 
-    starts = scdf.Start.values
-    ends = scdf.End.values
+        empty = starts == ends
+        if empty.any():
+            # A target point at the query point must not contribute a negative count.
+            points = np.sort(other_starts[other_starts == other_ends])
+            positions = starts[empty]
+            counts[empty] += np.searchsorted(points, positions, side="right") - np.searchsorted(
+                points, positions, side="left"
+            )
+
+        df = scdf.copy()
+        df.insert(df.shape[1], column_name, counts.astype(np.int64, copy=False))
+        return df if keep_nonoverlapping else df[df[column_name] != 0]
+
+    # Keep NCLS's existing interpretation of negative or reversed coordinates.
+    oncls = NCLS(other_starts, other_ends, ocdf.index.values)
     indexes = scdf.index.values
 
     _self_indexes, _other_indexes = oncls.all_overlaps_both(starts, ends, indexes)
