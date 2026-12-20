@@ -1,4 +1,5 @@
 # Unreleased
+- Raise a clear error when read_bed gets a file with more than 12 columns (#400).
 - Skip comment lines after the header (e.g. a final ###) and make ignore_bad skip only the unparseable lines in read_gtf (#398).
 - Honor as_df and nrows in restricted read_gtf (#414).
 - Preserve strandedness after a DataFrame round trip when all rows have a plus or minus strand (#413).
