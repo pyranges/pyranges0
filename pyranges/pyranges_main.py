@@ -2724,6 +2724,14 @@ class PyRanges:
 
         self = self.copy()
 
+        # The strand of other is only an annotation when self has no Strand column.
+        # Rename it, so that it does not split the queries.
+        strand_from_other = (
+            not self.stranded and "Strand" not in self.columns and "Strand" in other.columns and other.stranded
+        )
+        if strand_from_other:
+            other = pr.PyRanges(other.df.rename(columns={"Strand": "__Strand__"}))
+
         if isinstance(k, pd.Series):
             k = k.values
 
@@ -2746,7 +2754,8 @@ class PyRanges:
                 strandedness=strandedness,
                 how=overlap_how,
                 nb_cpu=nb_cpu,
-                apply_strand_suffix=apply_strand_suffix,
+                # the strand columns are named below; join must not rename those of self
+                apply_strand_suffix=False,
             )
             overlaps.Distance = 0
             result = pr.concat([overlaps, nearest])
@@ -2809,7 +2818,7 @@ class PyRanges:
         self = self.drop(like="__k__|__IX__")
 
         def prev_to_neg(df, **kwargs):
-            strand = df.Strand.iloc[0] if "Strand" in df else "+"
+            strand = df.Strand.iloc[0] if kwargs["stranded"] else "+"
 
             suffix = kwargs["suffix"]
 
@@ -2820,9 +2829,15 @@ class PyRanges:
             df.loc[bools, "Distance"] = -df.loc[bools, "Distance"]
             return df
 
-        result = result.apply(prev_to_neg, suffix=kwargs["suffix"])
+        result = result.apply(prev_to_neg, suffix=kwargs["suffix"], stranded=self.stranded)
 
-        if not self.stranded and other.stranded:
+        if strand_from_other:
+            strand_name = "Strand" + kwargs["suffix"] if apply_strand_suffix else "Strand"
+            if len(result):
+                # do not duplicate a column that one of the inputs already has
+                while apply_strand_suffix and strand_name in result.columns:
+                    strand_name += kwargs["suffix"]
+                result = pr.PyRanges(result.df.rename(columns={"__Strand__": strand_name}))
             if apply_strand_suffix is None:
                 import sys
 
@@ -2830,8 +2845,6 @@ class PyRanges:
                     "join: Strand data from other will be added as strand data to self.\nIf this is undesired use the flag apply_strand_suffix=False.\nTo turn off the warning set apply_strand_suffix to True or False.",
                     file=sys.stderr,
                 )
-            elif apply_strand_suffix:
-                result.columns = result.columns.str.replace("Strand", "Strand" + kwargs["suffix"])
 
         return result
 
