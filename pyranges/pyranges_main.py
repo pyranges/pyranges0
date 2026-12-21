@@ -2717,7 +2717,7 @@ class PyRanges:
             "ties": ties,
         }
         kwargs = fill_kwargs(kwargs)
-        kwargs["stranded"] = self.stranded and other.stranded
+        kwargs["stranded"] = self.stranded
 
         overlap = kwargs.get("overlap", True)
         ties = kwargs.get("ties", False)
@@ -2813,7 +2813,7 @@ class PyRanges:
 
             suffix = kwargs["suffix"]
 
-            bools = df["End" + suffix] < df.Start
+            bools = df["End" + suffix] <= df.Start
             if not strand == "+":
                 bools = ~bools
 
