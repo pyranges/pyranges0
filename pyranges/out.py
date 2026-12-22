@@ -75,6 +75,11 @@ def _bed(df, keep):
         return outdf
 
 
+def _join_attributes(columns, sep, index):
+    """Join the strings in each row, leaving out the empty ones."""
+    return pd.Series([sep.join([v for v in row if v]) for row in zip(*columns)], index=index, dtype=object)
+
+
 def _gtf(df, mapping):
     pr_col2gff_col = {v: k for k, v in mapping.items()}
 
@@ -91,17 +96,8 @@ def _gtf(df, mapping):
         # gotten all needed columns, need to join the rest
         rest = set(df.columns) - set(all_columns)
         rest = sorted(rest, key=columns.index)
-        rest_df = df.get(rest).copy()
-        for c in rest_df:
-            col = rest_df[c]
-            isnull = col.isnull()
-            col = col.astype(str).str.replace("nan", "")
-            new_val = c + ' "' + col + '";'
-            rest_df[c] = rest_df[c].astype(str)
-            rest_df.loc[~isnull, c] = new_val
-            rest_df.loc[isnull, c] = ""
-
-        attribute = rest_df.apply(lambda r: " ".join([v for v in r if v]), axis=1)
+        attributes = [(c + ' "' + df[c].astype(str) + '";').where(df[c].notnull(), "") for c in rest]
+        attribute = _join_attributes(attributes, " ", df.index) if rest else ""
     outdf.insert(outdf.shape[1], "attribute", attribute)
 
     return outdf
@@ -284,21 +280,8 @@ def _gff3(df, mapping):
         # gotten all needed columns, need to join the rest
         rest = set(df.columns) - set(all_columns)
         rest = sorted(rest, key=columns.index)
-        rest_df = df.get(rest).copy()
-        total_cols = rest_df.shape[1]
-        for i, c in enumerate(rest_df, 1):
-            col = rest_df[c]
-            isnull = col.isnull()
-            col = col.astype(str).str.replace("nan", "")
-            if i != total_cols:
-                new_val = c + "=" + col + ";"
-            else:
-                new_val = c + "=" + col
-            rest_df[c] = rest_df[c].astype(str)
-            rest_df.loc[~isnull, c] = new_val
-            rest_df.loc[isnull, c] = ""
-
-        attribute = rest_df.apply(lambda r: "".join([v for v in r if v]), axis=1).str.replace(";$", "", regex=True)
+        attributes = [(c + "=" + df[c].astype(str)).where(df[c].notnull(), "") for c in rest]
+        attribute = _join_attributes(attributes, ";", df.index).str.replace(";$", "", regex=True) if rest else ""
     outdf.insert(outdf.shape[1], "attribute", attribute)
 
     return outdf
