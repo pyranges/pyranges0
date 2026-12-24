@@ -22,3 +22,13 @@ def test_fisher_exact_rejects_counts_outside_uint32_range(count):
     pytest.importorskip("fisher", minversion="0.2.0")
     with pytest.raises(ValueError, match="requires counts between"):
         pr.stats.fisher_exact(pd.Series([count]), [5], [29], [2])
+
+
+def test_jaccard_uses_strandedness_for_the_intersection():
+    plus = pr.from_dict({"Chromosome": ["chr1"], "Start": [0], "End": [10], "Strand": ["+"]})
+    minus = pr.from_dict({"Chromosome": ["chr1"], "Start": [0], "End": [10], "Strand": ["-"]})
+
+    assert plus.stats.jaccard(minus, strandedness="same") == 0
+    assert plus.stats.jaccard(minus, strandedness="opposite") == 1
+    assert plus.stats.jaccard(minus, strandedness=False) == 1
+    assert plus.stats.jaccard(plus, strandedness="same") == 1
