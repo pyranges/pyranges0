@@ -1,3 +1,5 @@
+import gzip
+
 import numpy as np
 import pandas as pd
 import pytest
@@ -141,3 +143,53 @@ def test_read_gtf_chunk_with_only_comment_lines(tmp_path, duplicate_attr):
 
     assert list(df.gene_id) == ["g1", "g2"]
     assert list(df.Start) == [0, 19]
+
+
+GFF3_LINES = [
+    "##gff-version 3",
+    "chr1\tsrc\texon\t1\t10\t5\t+\t.\tID=a#1;Note=x=y",
+    "###",
+    "",
+    "chr1\tsrc\texon\t20\t30\t6\t+\t.\t.",
+    "chr2\tsrc\texon\t40\t50\t7\t-\t.\tID=b",
+    "# end",
+]
+
+
+@pytest.mark.parametrize("nrows", [None, 1, 2])
+@pytest.mark.parametrize("compress", [False, True])
+def test_read_gff3_skips_comment_lines_and_keeps_attributes_with_a_hash(tmp_path, compress, nrows):
+    text = "\n".join(GFF3_LINES) + "\n"
+    path = tmp_path / ("test.gff3.gz" if compress else "test.gff3")
+    path.write_bytes(gzip.compress(text.encode()) if compress else text.encode())
+
+    df = pr.read_gff3(str(path), as_df=True, nrows=nrows)
+
+    assert df.Start.tolist() == [0, 19, 39][:nrows]
+    assert df.Score.tolist() == [5, 6, 7][:nrows]
+    assert df.Score.dtype == "int64"
+    assert df.ID.fillna("").tolist() == ["a#1", "", "b"][:nrows]
+    assert df.Note.fillna("").tolist() == ["x=y", "", ""][:nrows]
+
+
+def test_read_restricted_gtf_keeps_ids_after_a_hash(tmp_path):
+    path = tmp_path / "hash.gtf"
+    path.write_text(
+        "#!genome\n" + GTF_EXONS[0].replace("gene_id", 'note "#1"; gene_id') + "# a comment\n" + GTF_EXONS[1]
+    )
+
+    df = pr.read_gtf(str(path), full=False, as_df=True)
+
+    assert df.Start.tolist() == [0, 19]
+    assert df.gene_id.tolist() == ["g1", "g2"]
+    assert df.transcript_id.tolist() == ["t1", "t2"]
+
+
+def test_gff3_without_attributes_can_be_read_again(tmp_path):
+    path = str(tmp_path / "test.gff3")
+    gr = pr.from_dict({"Chromosome": ["chr1", "chr2"], "Start": [1, 2], "End": [3, 4], "Strand": ["+", "-"]})
+    gr.to_gff3(path)
+
+    df = pr.read_gff3(path, as_df=True)
+
+    assert_frame_equal(df[["Start", "End"]], pd.DataFrame({"Start": [1, 2], "End": [3, 4]}))
