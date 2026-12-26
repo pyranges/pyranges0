@@ -1192,6 +1192,7 @@ class PyRanges:
 
         _stranded = self.stranded
         if not strand and _stranded:
+            self = self.copy()
             self.Strand2 = self.Strand
             self = self.unstrand()
 
@@ -2206,6 +2207,7 @@ class PyRanges:
             return self
 
         if invert:
+            self = self.copy()
             self.__ix__ = np.arange(len(self))
 
         dfs = pyrange_apply(_intersection, self, other, **kwargs)

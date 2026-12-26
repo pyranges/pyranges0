@@ -6,6 +6,7 @@
 - Fix k_nearest(how=...) looking the wrong way from minus strand intervals when other is unstranded, and the Distance sign of adjacent intervals (#430).
 - Honor as_df and nrows in restricted read_gtf (#414).
 - Preserve strandedness after a DataFrame round trip when all rows have a plus or minus strand (#413).
+- Leave the input unchanged in intersect(invert=True), cluster(strand=False) and boundaries(agg=...).
 - Fix insert(..., loc=0) placing the new columns last instead of first (#249).
 - Fix stats.jaccard ignoring strandedness when computing the intersection.
 

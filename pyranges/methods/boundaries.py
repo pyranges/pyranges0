@@ -8,7 +8,7 @@ def _bounds(scdf, **kwargs):
     if not type(by) is list:
         by = [by]
 
-    agg_dict = kwargs.get("agg") if kwargs.get("agg") else {}
+    agg_dict = dict(kwargs.get("agg") or {})
     agg_dict.update({"Start": "min", "End": "max", "Chromosome": "first"})
     if "Strand" in scdf.columns:
         agg_dict["Strand"] = "first"
