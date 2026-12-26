@@ -264,7 +264,7 @@ def mcc(grs, genome=None, labels=None, strand=False, verbose=False):
             # chromosomes than datafiles
             gr_cs = set(chain(*[gr.chromosomes for gr in grs]))
 
-            g_cs = set(genome.chromosomes)
+            g_cs = set(genome) if isinstance(genome, dict) else set(genome.Chromosome)
             surplus = g_cs - gr_cs
             if len(surplus):
                 print(
@@ -273,24 +273,15 @@ def mcc(grs, genome=None, labels=None, strand=False, verbose=False):
                     file=sys.stderr,
                 )
 
-        if strand:
-
-            def make_stranded(df):
-                df = df.copy()
-                df2 = df.copy()
-                df.insert(df.shape[1], "Strand", "+")
-                df2.insert(df2.shape[1], "Strand", "-")
-                return pd.concat([df, df2])
-
-            genome = genome.apply(make_stranded)
-
     else:
         d = defaultdict(int)
         for gr in grs:
             for k, v in gr:
-                d[k] = max(d[k], v.End.max())
+                chromosome = k[0] if isinstance(k, tuple) else k
+                d[chromosome] = max(d[chromosome], v.End.max())
 
-        genome_length = sum(d.values())
+        # a Python int, because products of NumPy integers can overflow in _mcc
+        genome_length = int(sum(d.values()))
 
     strandedness = "same" if strand else None
 
@@ -646,8 +637,7 @@ def simes(df, groupby, pcol, keep_position=False):
         groupby = [groupby]
 
     positions = []
-    if "Strand" in df:
-        stranded = True
+    stranded = "Strand" in df
 
     if keep_position:
         positions += ["Chromosome", "Start", "End"]
@@ -732,6 +722,7 @@ class StatisticsMethods:
         strandedness : {None, "same", "opposite", False}, default None, i.e. "auto"
 
             Whether to compute without regards to strand or on same or opposite.
+            With "same" and "opposite", both strands of the genome count.
 
         Returns
         -------
@@ -756,10 +747,9 @@ class StatisticsMethods:
 
         self = self.pr
 
-        kwargs = {}
-        kwargs["sparse"] = {"self": True, "other": True}
-        kwargs = pr.pyranges_main.fill_kwargs(kwargs)
-        strand = True if kwargs.get("strandedness") else False
+        strand = True if strandedness else False
+        if strand:
+            chromsizes *= 2
 
         reference_length = self.merge(strand=strand).length
         query_length = other.merge(strand=strand).length
@@ -950,6 +940,9 @@ class StatisticsMethods:
 def _mcc(tp, fp, tn, fn):
     # https://stackoverflow.com/a/56875660/992687
     x = (tp + fp) * (tp + fn) * (tn + fp) * (tn + fn)
+    if x == 0:
+        # undefined, because one of the sets or its complement is empty
+        return np.nan
     return ((tp * tn) - (fp * fn)) / sqrt(x)
 
 

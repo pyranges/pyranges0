@@ -8,6 +8,8 @@
 - Preserve strandedness after a DataFrame round trip when all rows have a plus or minus strand (#413).
 - Fix insert(..., loc=0) placing the new columns last instead of first (#249).
 - Fix stats.jaccard ignoring strandedness when computing the intersection.
+- Fix the integer overflow of stats.mcc without genome, which gave values outside -1 to 1 for large genomes.
+- Fix stats.forbes and stats.mcc for stranded comparisons, and stats.simes(keep_position=True) for data without strand.
 
 # 0.1.7 (25.10.2026)
 - Fix k_nearest, overlap and the other ncls- and sorted_nearest-backed operations under pandas 3.1 (ValueError: ndarray is not C-contiguous); requires ncls >= 0.0.71 and sorted_nearest >= 0.0.42; the coverage extra requires pyrle >= 0.0.46

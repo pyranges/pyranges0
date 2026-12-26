@@ -35,3 +35,14 @@ def test_simes_keep_position_returns_same_p_values():
     assert list(result.Start) == [100, 100]
     assert list(result.End) == [450, 250]
     assert list(result.Strand) == ["+", "-"]
+
+
+def test_simes_keep_position_without_strand():
+    df = pd.DataFrame(
+        {"Chromosome": "chr1", "Start": [1, 2, 3], "End": [4, 5, 6], "Gene": list("xxy"), "P": [0.01, 0.2, 0.03]}
+    )
+
+    result = pr.stats.simes(df, "Gene", "P", keep_position=True)
+
+    assert list(result.columns) == ["Chromosome", "Start", "End", "Simes", "Gene"]
+    np.testing.assert_allclose(result.Simes, [0.02, 0.03])
