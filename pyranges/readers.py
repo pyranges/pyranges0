@@ -727,6 +727,9 @@ def read_bigwig(f, as_df=False):
             intervals = bw.intervals(chromosome, start, end)
             if intervals is not None:
                 for s, e, v in intervals:
+                    # An interval that starts before this chunk was already returned for an earlier chunk.
+                    if s < start:
+                        continue
                     outstarts.append(s)
                     outends.append(e)
                     outvalues.append(v)
@@ -743,4 +746,6 @@ def read_bigwig(f, as_df=False):
             }
         )
 
-    return pr.PyRanges(dfs)
+    gr = pr.PyRanges(dfs)
+
+    return gr.df if as_df else gr
