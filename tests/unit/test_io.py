@@ -141,3 +141,22 @@ def test_read_gtf_chunk_with_only_comment_lines(tmp_path, duplicate_attr):
 
     assert list(df.gene_id) == ["g1", "g2"]
     assert list(df.Start) == [0, 19]
+
+
+@pytest.mark.parametrize("as_df", [False, True])
+def test_read_bigwig_returns_every_interval_once(tmp_path, as_df):
+    pyBigWig = pytest.importorskip("pyBigWig")
+    path = str(tmp_path / "test.bw")
+    # read_bigwig reads chunks of 100,000 positions
+    starts, ends = [10, 99_990, 150_000, 199_999], [20, 100_010, 150_010, 350_001]
+    with pyBigWig.open(path, "w") as bw:
+        bw.addHeader([("chr1", 400_000), ("chr2", 1_000)])
+        bw.addEntries(["chr1"] * 4, starts, ends=ends, values=[1.0, 2.0, 3.0, 4.0])
+
+    result = pr.read_bigwig(path, as_df=as_df)
+
+    assert isinstance(result, pd.DataFrame if as_df else pr.PyRanges)
+    df = result if as_df else result.df
+    assert df.Start.tolist() == starts
+    assert df.End.tolist() == ends
+    assert df.Value.tolist() == [1.0, 2.0, 3.0, 4.0]
