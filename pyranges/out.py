@@ -91,7 +91,7 @@ def _gtf(df, mapping):
     outdf = _fill_missing(df, all_columns)
 
     if "attribute" in df.columns:
-        attribute = mapping["attribute"] + ' "' + df.attribute + '";'
+        attribute = (mapping["attribute"] + ' "' + df.attribute.astype(str) + '";').where(df.attribute.notnull(), "")
     else:
         # gotten all needed columns, need to join the rest
         rest = set(df.columns) - set(all_columns)
@@ -149,8 +149,8 @@ def _to_csv(self, path=None, sep=",", header=True, compression="infer"):
     else:
         return "".join(
             [
-                outdf.to_csv(index=False, header=header, sep=sep, quoting=csv.QUOTE_NONE)
-                for _, outdf in sorted(gr.dfs.items())
+                outdf.to_csv(index=False, header=header if i == 0 else False, sep=sep, quoting=csv.QUOTE_NONE)
+                for i, (_, outdf) in enumerate(natsorted(gr.dfs.items()))
             ]
         )
 
@@ -273,9 +273,7 @@ def _gff3(df, mapping):
     outdf = _fill_missing(df, all_columns)
 
     if "attribute" in mapping:
-        attribute_name = mapping["attribute"]
-        attribute_value = df.attribute.iloc[0]
-        attribute = f"{attribute_name}={attribute_value}"
+        attribute = (mapping["attribute"] + "=" + df.attribute.astype(str)).where(df.attribute.notnull(), "")
     else:
         # gotten all needed columns, need to join the rest
         rest = set(df.columns) - set(all_columns)

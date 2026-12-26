@@ -5676,7 +5676,7 @@ class PyRanges:
         1	.	CDS	6	9	.	.	1	Gene=3;function=def
 
         >>> gr.to_gff3(map_cols={'attribute':'Gene'})
-        '1\\t.\\tgene\\t2\\t4\\t.\\t.\\t.\\tGene=1\\n1\\t.\\texon\\t4\\t6\\t.\\t.\\t.\\tGene=1\\n1\\t.\\texon\\t6\\t9\\t.\\t.\\t.\\tGene=1\\n'
+        '1\\t.\\tgene\\t2\\t4\\t.\\t.\\t.\\tGene=1\\n1\\t.\\texon\\t4\\t6\\t.\\t.\\t.\\tGene=2\\n1\\t.\\texon\\t6\\t9\\t.\\t.\\t.\\tGene=3\\n'
 
         # How the file would look
         1	.	gene	2	4	.	.	.	Gene=1
