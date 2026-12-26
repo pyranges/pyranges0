@@ -1,5 +1,6 @@
 from __future__ import print_function
 
+import gzip
 import sys
 
 import pandas as pd
@@ -307,6 +308,28 @@ def skiprows(f):
     return i
 
 
+def _lines_to_skip(f, skiprows, nrows=None):
+    """Return the numbers of the first `skiprows` lines and of the later lines that start with "#".
+
+    The option comment="#" of pandas.read_csv also cuts attributes that contain a "#". With `nrows`, the
+    search stops after that many rows.
+    """
+    for opener in (gzip.open, open):
+        lines, rows = [], 0
+        try:
+            with opener(f, "rb") as fh:
+                for i, line in enumerate(fh):
+                    if i < skiprows or line.startswith(b"#"):
+                        lines.append(i)
+                    elif line.strip():
+                        rows += 1
+                        if rows == nrows:
+                            break
+            return lines
+        except gzip.BadGzipFile:
+            continue
+
+
 def read_gtf(
     f,
     full=True,
@@ -549,13 +572,12 @@ def read_gtf_restricted(f, skiprows, as_df=False, nrows=None):
     df_iter = pd.read_csv(
         f,
         sep="\t",
-        comment="#",
         usecols=[0, 2, 3, 4, 5, 6, 8],
         header=None,
         names="Chromosome Feature Start End Score Strand Attribute".split(),
         dtype=dtypes,
         chunksize=int(1e5),
-        skiprows=skiprows,
+        skiprows=_lines_to_skip(f, skiprows, nrows),
         nrows=nrows,
     )
 
@@ -595,11 +617,15 @@ def to_rows_gff3(anno):
     rowdicts = []
 
     for line in list(anno):
+        if pd.isna(line) or line == ".":
+            # no attributes
+            rowdicts.append({})
+            continue
         # stripping last white char if present
-        lx = (it.split("=") for it in line.rstrip("; ").split(";"))
+        lx = (it.split("=", 1) for it in line.rstrip("; ").split(";"))
         rowdicts.append({k: v for k, v in lx})
 
-    return pd.DataFrame.from_records(rowdicts).set_index(anno.index)
+    return pd.DataFrame(rowdicts, index=anno.index)
 
 
 def read_gff3(f, full=True, annotation=None, as_df=False, nrows=None):
@@ -647,19 +673,18 @@ def read_gff3(f, full=True, annotation=None, as_df=False, nrows=None):
 
     df_iter = pd.read_csv(
         f,
-        comment="#",
         sep="\t",
         header=None,
         names=names,
         dtype=dtypes,
         chunksize=int(1e5),
-        skiprows=_skiprows,
+        skiprows=_lines_to_skip(f, _skiprows, nrows),
         nrows=nrows,
     )
 
     dfs = []
     for df in df_iter:
-        extra = to_rows_gff3(df.Attribute.astype(str))
+        extra = to_rows_gff3(df.Attribute)
         df = df.drop("Attribute", axis=1)
         extra.set_index(df.index, inplace=True)
         ndf = pd.concat([df, extra], axis=1, sort=False)
