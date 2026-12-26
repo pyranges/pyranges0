@@ -62,3 +62,28 @@ def test_write_attributes(method, expected):
     )
     lines = getattr(gr, method)().splitlines()
     assert [line.split("\t")[8] for line in lines] == expected
+
+
+def test_to_csv_string_equals_the_file(tmp_path):
+    gr = pr.from_dict(
+        {"Chromosome": ["chr10", "chr2", "chr2"], "Start": [1, 2, 3], "End": [4, 5, 6], "Strand": list("++-")}
+    )
+    path = tmp_path / "test.csv"
+    gr.to_csv(str(path))
+
+    result = gr.to_csv()
+
+    assert result.replace("\r\n", "\n") == path.read_text()
+    assert result.split() == ["Chromosome,Start,End,Strand", "chr2,2,5,+", "chr2,3,6,-", "chr10,1,4,+"]
+    assert gr.to_csv(header=False).split() == ["chr2,2,5,+", "chr2,3,6,-", "chr10,1,4,+"]
+
+
+@pytest.mark.parametrize("values", [["a", "b", None], [1, 2, 3]])
+def test_mapped_attribute_column_is_written_for_every_row(values):
+    gr = pr.from_dict({"Chromosome": ["chr1"] * 3, "Start": [1, 2, 3], "End": [4, 5, 6], "Name": values})
+
+    gff3 = gr.to_gff3(map_cols={"attribute": "Name"}).splitlines()
+    gtf = gr.to_gtf(map_cols={"attribute": "Name"}).splitlines()
+
+    assert [line.split("\t")[8] for line in gff3] == ["" if v is None else f"Name={v}" for v in values]
+    assert [line.split("\t")[8] for line in gtf] == ["" if v is None else f'Name "{v}";' for v in values]
