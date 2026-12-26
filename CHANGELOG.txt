@@ -1,6 +1,7 @@
 # Unreleased
 - Fix to_gtf and to_gff3 removing the text nan from attribute values (e.g. nanog was written as og), and speed them up.
 - Raise a clear error when read_bed gets a file with more than 12 columns (#400).
+- Fix k_nearest returning too many rows and wrong Distance signs when only other is stranded, and reversed Distance signs for self with strand "." (#189).
 - Skip comment lines after the header (e.g. a final ###) and make ignore_bad skip only the unparseable lines in read_gtf (#398).
 - Fix k_nearest(how=...) looking the wrong way from minus strand intervals when other is unstranded, and the Distance sign of adjacent intervals (#430).
 - Honor as_df and nrows in restricted read_gtf (#414).
