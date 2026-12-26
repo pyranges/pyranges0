@@ -815,9 +815,12 @@ class StatisticsMethods:
 
         kwargs["sparse"] = {"self": True, "other": True}
         kwargs = pr.pyranges_main.fill_kwargs(kwargs)
-        strand = True if kwargs.get("strandedness") else False
+        strandedness = kwargs["strandedness"]
+        strand = True if strandedness else False
 
-        intersection_sum = sum(v.sum() for v in self.set_intersect(other).lengths(as_dict=True).values())
+        intersection_sum = sum(
+            v.sum() for v in self.set_intersect(other, strandedness=strandedness).lengths(as_dict=True).values()
+        )
 
         union_sum = 0
         for gr in [self, other]:
