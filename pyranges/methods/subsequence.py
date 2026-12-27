@@ -68,7 +68,9 @@ def _subseq(scdf, **kwargs):
     scdf = scdf.merge(j[by + ["__min__", "__max__"]], on=by).set_index("__i__").loc[orig_order]
 
     # instead of simply using starts and ends as computed above, we're dealing here with potential out of bounds:
-    r = scdf[~((scdf.Start >= scdf.__max__) | (scdf.End <= scdf.__min__))].copy()
+    # when start is past end (e.g. trimming more than the interval length), nothing is left
+    out = (scdf.Start >= scdf.__max__) | (scdf.End <= scdf.__min__) | (scdf.__min__ >= scdf.__max__)
+    r = scdf[~out].copy()
     r["Start"] = np.maximum(r.Start, r.__min__)
     r["End"] = np.minimum(r.End, r.__max__)
 
