@@ -655,11 +655,10 @@ class PyRanges:
         f : function
             Row-based or associative function to apply on the DataFrames.
 
-        strandedness : {None, "same", "opposite", False}, default None, i.e. auto
+        strandedness : {None, "same", "opposite", False}, default None
 
             Whether to compare PyRanges on the same strand, the opposite or ignore strand
-            information. The default, None, means use "same" if both PyRanges are strande,
-            otherwise ignore the strand information.
+            information. The default, None, ignores it, just like False.
 
         as_pyranges : bool, default False
 
@@ -1303,11 +1302,10 @@ class PyRanges:
 
         Parameters
         ----------
-        strandedness : {"same", "opposite", None, False}, default None, i.e. auto
+        strandedness : {"same", "opposite", None, False}, default None
 
             Whether to perform the operation on the same, opposite or no strand. Use False to
-            ignore the strand. None means use "same" if both PyRanges are stranded, otherwise
-            ignore.
+            ignore the strand. The default, None, ignores it too.
 
         keep_nonoverlapping : bool, default True
 
@@ -1402,11 +1400,10 @@ class PyRanges:
 
         Parameters
         ----------
-        strandedness : {"same", "opposite", None, False}, default None, i.e. auto
+        strandedness : {"same", "opposite", None, False}, default None
 
             Whether to perform the operation on the same, opposite or no strand. Use False to
-            ignore the strand. None means use "same" if both PyRanges are stranded, otherwise
-            ignore.
+            ignore the strand. The default, None, ignores it too.
 
         keep_nonoverlapping : bool, default True
 
@@ -2102,11 +2099,10 @@ class PyRanges:
 
             PyRanges to intersect.
 
-        strandedness : {None, "same", "opposite", False}, default None, i.e. auto
+        strandedness : {None, "same", "opposite", False}, default None
 
             Whether to compare PyRanges on the same strand, the opposite or ignore strand
-            information. The default, None, means use "same" if both PyRanges are strande,
-            otherwise ignore the strand information.
+            information. The default, None, ignores it, just like False.
 
         how : {None, "first", "last", "containment"}, default None, i.e. all
 
@@ -2267,11 +2263,10 @@ class PyRanges:
 
             PyRanges to join.
 
-        strandedness : {None, "same", "opposite", False}, default None, i.e. auto
+        strandedness : {None, "same", "opposite", False}, default None
 
             Whether to compare PyRanges on the same strand, the opposite or ignore strand
-            information. The default, None, means use "same" if both PyRanges are strande,
-            otherwise ignore the strand information.
+            information. The default, None, ignores it, just like False.
 
         how : {None, "left", "right"}, default None, i.e. "inner"
 
@@ -2509,11 +2504,10 @@ class PyRanges:
             "first" means that the first tie is kept, "last" meanst that the last is kept.
             "different" means that all nearest intervals with the k unique nearest distances are kept.
 
-        strandedness : {None, "same", "opposite", False}, default None, i.e. auto
+        strandedness : {None, "same", "opposite", False}, default None
 
             Whether to compare PyRanges on the same strand, the opposite or ignore strand
-            information. The default, None, means use "same" if both PyRanges are stranded,
-            otherwise ignore the strand information.
+            information. The default, None, ignores it, just like False.
 
         overlap : bool, default True
 
@@ -3222,11 +3216,10 @@ class PyRanges:
 
             PyRanges to find nearest interval in.
 
-        strandedness : {None, "same", "opposite", False}, default None, i.e. auto
+        strandedness : {None, "same", "opposite", False}, default None
 
             Whether to compare PyRanges on the same strand, the opposite or ignore strand
-            information. The default, None, means use "same" if both PyRanges are strande,
-            otherwise ignore the strand information.
+            information. The default, None, ignores it, just like False.
 
         overlap : bool, default True
 
@@ -3513,11 +3506,10 @@ class PyRanges:
 
             PyRanges to find overlaps with.
 
-        strandedness : {None, "same", "opposite", False}, default None, i.e. auto
+        strandedness : {None, "same", "opposite", False}, default None
 
             Whether to compare PyRanges on the same strand, the opposite or ignore strand
-            information. The default, None, means use "same" if both PyRanges are strande,
-            otherwise ignore the strand information.
+            information. The default, None, ignores it, just like False.
 
         how : {"first", "containment", False, None}, default "first"
 
@@ -3888,11 +3880,10 @@ class PyRanges:
 
             PyRanges to set-intersect.
 
-        strandedness : {None, "same", "opposite", False}, default None, i.e. auto
+        strandedness : {None, "same", "opposite", False}, default None
 
             Whether to compare PyRanges on the same strand, the opposite or ignore strand
-            information. The default, None, means use "same" if both PyRanges are strande,
-            otherwise ignore the strand information.
+            information. The default, None, ignores it, just like False.
 
         how : {None, "first", "last", "containment"}, default None, i.e. all
 
@@ -4004,11 +3995,10 @@ class PyRanges:
 
             PyRanges to do union with.
 
-        strandedness : {None, "same", "opposite", False}, default None, i.e. auto
+        strandedness : {None, "same", "opposite", False}, default None
 
             Whether to compare PyRanges on the same strand, the opposite or ignore strand
-            information. The default, None, means use "same" if both PyRanges are strande,
-            otherwise ignore the strand information.
+            information. The default, None, ignores it, just like False.
 
         nb_cpu: int, default 1
 
@@ -4819,11 +4809,10 @@ class PyRanges:
 
         Parameters
         ----------
-        strandedness : {None, "same", "opposite", False}, default None, i.e. auto
+        strandedness : {None, "same", "opposite", False}, default None
 
             Whether to compare PyRanges on the same strand, the opposite or ignore strand
-            information. The default, None, means use "same" if both PyRanges are strande,
-            otherwise ignore the strand information.
+            information. The default, None, ignores it, just like False.
 
         nb_cpu: int, default 1
 
