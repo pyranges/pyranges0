@@ -16,11 +16,10 @@ def count_overlaps(grs, features=None, strandedness=None, how=None, nb_cpu=1):
 
         The PyRanges to use as subject in the query. If None, the PyRanges themselves are used as a query.
 
-    strandedness : {None, "same", "opposite", False}, default None, i.e. auto
+    strandedness : {None, "same", "opposite", False}, default None
 
         Whether to compare PyRanges on the same strand, the opposite or ignore strand
-        information. The default, None, means use "same" if both PyRanges are stranded,
-        otherwise ignore the strand information.
+        information. The default, None, ignores it, just like False.
 
      how : {None, "all", "containment"}, default None, i.e. all
 
