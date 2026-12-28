@@ -1,5 +1,6 @@
 from __future__ import print_function
 
+import os
 import sys
 
 import pandas as pd
@@ -71,7 +72,7 @@ def read_bed(f, as_df=False, nrows=None):
 
     Parameters
     ----------
-    f : str
+    f : str or path object
 
         Path to bed file
 
@@ -125,6 +126,8 @@ def read_bed(f, as_df=False, nrows=None):
     columns = (
         "Chromosome Start End Name Score Strand ThickStart ThickEnd ItemRGB BlockCount BlockSizes BlockStarts".split()
     )
+
+    f = os.fspath(f)
 
     if f.endswith(".gz"):
         import gzip

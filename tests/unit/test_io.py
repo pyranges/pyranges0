@@ -1,3 +1,5 @@
+from pathlib import Path
+
 import numpy as np
 import pandas as pd
 import pytest
@@ -59,6 +61,13 @@ def test_read_gff3():
 
 def test_read_bed():
     pr.read_bed("pyranges/example_data/chipseq.bed")
+
+
+@pytest.mark.parametrize("name", ["aorta.bed", "ucsc_human.bed.gz"])
+def test_read_bed_path_object(name):
+    path = f"pyranges/example_data/{name}"
+
+    assert_frame_equal(pr.read_bed(Path(path)).df, pr.read_bed(path).df)
 
 
 @pytest.mark.parametrize("ncols", [13, 14])
